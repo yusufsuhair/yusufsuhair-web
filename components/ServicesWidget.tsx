@@ -9,7 +9,6 @@ import {
   ExternalLink,
   MessageCircle,
   Minus,
-  Users,
 } from "lucide-react";
 import {
   SiClaude,
@@ -361,6 +360,18 @@ const coachingServices: Service[] = [
   },
   {
     id: "02",
+    title: "Monthly AI Mentorship",
+    qualifier: "Ongoing 1-to-1 sessions, code reviews and direct support",
+    description: "Structured monthly mentorship tiers (Lite RM2,000, Mentorship RM3,500, Intensive RM5,500) with YS Academy included while active.",
+    price: "From RM2,000/mo",
+    renderIcon: () => (
+      <img src="/ys-academy-crest.png" alt="" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+    ),
+    cta: { label: "Chat on WhatsApp", href: waLink("Hi Yusuf, [YSA-MENTOR] I'm interested in Monthly AI Mentorship (from RM2,000/mo). Can you share more details?"), Icon: MessageCircle },
+    secondaryCta: { label: "Compare plans on ysacademy.my", href: `${YS_ACADEMY_URL}/#bimbingan-bulanan`, Icon: ExternalLink },
+  },
+  {
+    id: "03",
     title: "1-to-1 AI & Workflow Coaching",
     qualifier: "You know AI should be in your workflow and want hands-on guidance",
     description: "Private 60-minute session to map your project, debug code or architecture, and build step by step with me. Includes 1 month of YS Academy free.",
@@ -369,16 +380,6 @@ const coachingServices: Service[] = [
     renderIcon: () => <AiAgentIconStack variant="build" />,
     cta: { label: "Book Session", href: waLink("Hi Yusuf, [YSA-1TO1] I'm interested in 1-to-1 AI & Workflow Coaching (RM500/60 min). Can you share more details?"), Icon: MessageCircle },
     secondaryCta: { label: "Details on ysacademy.my", href: `${YS_ACADEMY_URL}/#bimbingan-1-ke-1`, Icon: ExternalLink },
-  },
-  {
-    id: "03",
-    title: "Monthly AI Mentorship",
-    qualifier: "Ongoing 1-to-1 sessions, code reviews and direct support",
-    description: "Structured monthly mentorship tiers (Lite RM2,000, Mentorship RM3,500, Intensive RM5,500) with YS Academy included while active.",
-    price: "From RM2,000/mo",
-    Icon: Users,
-    cta: { label: "Chat on WhatsApp", href: waLink("Hi Yusuf, [YSA-MENTOR] I'm interested in Monthly AI Mentorship (from RM2,000/mo). Can you share more details?"), Icon: MessageCircle },
-    secondaryCta: { label: "Compare plans on ysacademy.my", href: `${YS_ACADEMY_URL}/#bimbingan-bulanan`, Icon: ExternalLink },
   },
   {
     id: "04",
