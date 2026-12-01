@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -12,6 +12,13 @@ import {
   Minus,
   Users,
 } from "lucide-react";
+import {
+  SiClaude,
+  SiGooglegemini,
+  SiN8N,
+  SiOpenai,
+  SiWhatsapp,
+} from "react-icons/si";
 import BioOpening from "@/components/BioOpening";
 
 const mono = { fontFamily: "var(--font-jetbrains-mono), monospace" };
@@ -39,6 +46,7 @@ interface Service {
   description: string;
   price: string;
   Icon?: Icon;
+  iconContainerClass?: string;
   renderIcon?: () => ReactNode;
   cta: ServiceCta;
   secondaryCta?: ServiceCta;
@@ -388,6 +396,90 @@ const coachingServices: Service[] = [
   },
 ];
 
+type AgentBadgeId = "hermes" | "chatgpt" | "gemini" | "claude" | "n8n" | "whatsapp";
+
+type AgentBadge =
+  | { name: string; img: string }
+  | {
+      name: string;
+      Icon: ComponentType<{
+        className?: string;
+        style?: CSSProperties;
+        "aria-hidden"?: boolean;
+        focusable?: boolean | "false";
+      }>;
+      color: string;
+      iconClass: string;
+    };
+
+const AGENT_BADGES: Record<AgentBadgeId, AgentBadge> = {
+  hermes: { name: "Hermes", img: "/hermes-logo.webp" },
+  chatgpt: { name: "ChatGPT", Icon: SiOpenai, color: "#09090b", iconClass: "w-[17px] h-[17px] md:w-[15px] md:h-[15px]" },
+  gemini: { name: "Gemini", Icon: SiGooglegemini, color: "#4285F4", iconClass: "w-[17px] h-[17px] md:w-[15px] md:h-[15px]" },
+  claude: { name: "Claude", Icon: SiClaude, color: "#D97757", iconClass: "w-[17px] h-[17px] md:w-[15px] md:h-[15px]" },
+  n8n: { name: "n8n", Icon: SiN8N, color: "#EA4B71", iconClass: "w-[19px] h-[19px] md:w-[17px] md:h-[17px]" },
+  whatsapp: { name: "WhatsApp", Icon: SiWhatsapp, color: "#25D366", iconClass: "w-[17px] h-[17px] md:w-[15px] md:h-[15px]" },
+};
+
+const AGENT_STACK_ROWS: Record<"audit" | "build", [AgentBadgeId[], AgentBadgeId[]]> = {
+  audit: [
+    ["chatgpt", "gemini", "claude"],
+    ["hermes", "n8n", "whatsapp"],
+  ],
+  build: [
+    ["hermes", "chatgpt", "gemini"],
+    ["claude", "n8n", "whatsapp"],
+  ],
+};
+
+const MEDALLION_Z = ["z-10", "z-20", "z-30"] as const;
+const STACK_ROW_CLASSES = [
+  "relative z-10 hover:z-30 flex items-center -space-x-2 pr-1.5 md:pr-1",
+  "relative z-20 flex items-center -space-x-2 -mt-2 pl-1.5 md:pl-1",
+] as const;
+
+function AiAgentIconStack({ variant }: { variant: "audit" | "build" }) {
+  return (
+    <div
+      role="img"
+      aria-label="Hermes, ChatGPT, Gemini, Claude, n8n and WhatsApp"
+      className="inline-flex flex-col items-center justify-center select-none"
+    >
+      {AGENT_STACK_ROWS[variant].map((row, rowIdx) => (
+        <div key={rowIdx} className={STACK_ROW_CLASSES[rowIdx]}>
+          {row.map((id, idx) => {
+            const badge = AGENT_BADGES[id];
+            return (
+              <span
+                key={id}
+                title={badge.name}
+                className={`${MEDALLION_Z[idx]} relative flex items-center justify-center w-9 h-9 md:w-8 md:h-8 rounded-full bg-white border border-zinc-200/90 ring-2 ring-[#f7f7f8] shadow-[0_1px_2px_rgba(9,9,11,0.08)] overflow-hidden transition-transform duration-200 ease-out hover:z-40 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
+              >
+                {"img" in badge ? (
+                  <img
+                    src={badge.img}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top scale-105"
+                  />
+                ) : (
+                  <badge.Icon
+                    aria-hidden={true}
+                    focusable={false}
+                    className={badge.iconClass}
+                    style={{ color: badge.color }}
+                  />
+                )}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const developmentServices: Service[] = [
   {
     id: "01",
@@ -395,9 +487,8 @@ const developmentServices: Service[] = [
     qualifier: "Step 1: Find out where repetitive work is costing your business time and money",
     description: "Half-day workflow review, repetitive tasks mapped, estimated monthly RM saved and fixed quote for implementation. Full RM500 credited toward your build if you proceed.",
     price: "RM500 one-time",
-    renderIcon: () => (
-      <img src="/mudahai-logo-black-nobg.png" alt="MudahAI" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
-    ),
+    iconContainerClass: "flex items-center justify-start md:justify-center h-[68px] md:w-20 md:h-20 shrink-0",
+    renderIcon: () => <AiAgentIconStack variant="audit" />,
     cta: { label: "Book Audit", href: waLink("Hi Yusuf, [MDAI-AUDIT] I'd like to book a MudahAI AI Workflow Audit (RM500). Can you share the next steps?"), Icon: MessageCircle },
     secondaryCta: { label: "Details on mudahai.com", href: `${MUDAHAI_URL}/#pricing`, Icon: ExternalLink },
   },
@@ -407,9 +498,8 @@ const developmentServices: Service[] = [
     qualifier: "Step 2: WhatsApp bookings, reminders and follow-ups built and maintained for you",
     description: "Official WhatsApp Business API setup, booking and no-show workflows, calendar/system integration and hard-coded human escalation, plus Managed AI Operations from RM400/mo.",
     price: "RM3,000 to RM8,000",
-    renderIcon: () => (
-      <img src="/mudahai-logo-black-nobg.png" alt="MudahAI" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
-    ),
+    iconContainerClass: "flex items-center justify-start md:justify-center h-[68px] md:w-20 md:h-20 shrink-0",
+    renderIcon: () => <AiAgentIconStack variant="build" />,
     cta: { label: "Get Quote", href: waLink("Hi Yusuf, [MDAI-BUILD] I'm interested in a MudahAI AI Agent Build (RM3,000 to RM8,000). Can you share the next steps?"), Icon: MessageCircle },
     secondaryCta: { label: "Details on mudahai.com", href: `${MUDAHAI_URL}/#pricing`, Icon: ExternalLink },
   },
@@ -628,7 +718,7 @@ export default function ServicesWidget() {
                       className="scroll-mt-24 py-7 border-b border-zinc-200 outline-none transition-colors target:bg-blue-50 target:ring-1 target:ring-inset target:ring-blue-200"
                     >
                       <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
-                        <div className="flex items-center justify-center w-16 h-16 md:w-20 md:h-20 shrink-0 text-zinc-500">
+                        <div className={service.iconContainerClass ?? "flex items-center justify-center w-16 h-16 md:w-20 md:h-20 shrink-0 text-zinc-500"}>
                           {service.renderIcon ? service.renderIcon() : service.Icon && <service.Icon size={38} />}
                         </div>
 
