@@ -1,14 +1,18 @@
 "use client";
 
 import type { ComponentType, CSSProperties, ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Check,
   ChevronDown,
+  Copy,
   ExternalLink,
+  Link2,
   MessageCircle,
   Minus,
+  Send,
+  Share2,
 } from "lucide-react";
 import {
   SiClaude,
@@ -22,11 +26,49 @@ import BioOpening from "@/components/BioOpening";
 const mono = { fontFamily: "var(--font-jetbrains-mono), monospace" };
 
 const WHATSAPP_NUMBER = "601123709141";
+const SITE_URL = "https://yusufsuhair.xyz";
 const YS_ACADEMY_URL = "https://www.ysacademy.my";
 const MUDAHAI_URL = "https://mudahai.com";
 const waLink = (message: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 const externalProps = (href: string) =>
   href.startsWith("http") ? { target: "_blank" as const, rel: "noopener noreferrer" } : {};
+
+const getServiceUrl = (anchor: string) =>
+  typeof window !== "undefined"
+    ? `${window.location.origin}${window.location.pathname}#${anchor}`
+    : `${SITE_URL}/services#${anchor}`;
+
+const getShareText = (service: Service, url: string) => `${service.title} (${service.price})\n${url}`;
+
+const getWhatsAppForwardHref = (service: Service, url: string) =>
+  `https://wa.me/?text=${encodeURIComponent(getShareText(service, url))}`;
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to a temporary textarea when Clipboard API access is blocked.
+    }
+  }
+  if (typeof document === "undefined") return false;
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  }
+  document.body.removeChild(textarea);
+  return copied;
+}
 
 type Icon = ComponentType<{ size?: number; className?: string }>;
 
@@ -38,7 +80,7 @@ interface ServiceCta {
 
 interface Service {
   id: string;
-  anchor?: "web";
+  anchor: string;
   title: string;
   qualifier?: string;
   description: string;
@@ -349,6 +391,7 @@ function AiAgentIconStack({ variant }: { variant: "audit" | "build" }) {
 const coachingServices: Service[] = [
   {
     id: "01",
+    anchor: "ys-academy",
     title: "YS Academy Weekly Live Cohort & Library",
     qualifier: "Learn to build apps, AI agents and automations from scratch",
     description: "Weekly Wednesday live workshops (Bahasa Malaysia), 25+ recorded sessions, templates and private Telegram community.",
@@ -360,6 +403,7 @@ const coachingServices: Service[] = [
   },
   {
     id: "02",
+    anchor: "mentorship",
     title: "Monthly AI Mentorship",
     qualifier: "Ongoing 1-to-1 sessions, code reviews and direct support",
     description: "Structured monthly mentorship tiers (Lite RM2,000, Mentorship RM3,500, Intensive RM5,500) with YS Academy included while active.",
@@ -372,6 +416,7 @@ const coachingServices: Service[] = [
   },
   {
     id: "03",
+    anchor: "coaching-1-to-1",
     title: "1-to-1 AI & Workflow Coaching",
     qualifier: "You know AI should be in your workflow and want hands-on guidance",
     description: "Private 60-minute session to map your project, debug code or architecture, and build step by step with me. Includes 1 month of YS Academy free.",
@@ -383,6 +428,7 @@ const coachingServices: Service[] = [
   },
   {
     id: "04",
+    anchor: "hrd-corp",
     title: "HRD Corp Corporate Training",
     qualifier: "Upskill your company's team with 100% HRD Corp claimable programmes",
     description: "77 eTRiS-registered AI, automation and software engineering programmes delivered in partnership with AideaBig.",
@@ -398,6 +444,7 @@ const coachingServices: Service[] = [
 const developmentServices: Service[] = [
   {
     id: "01",
+    anchor: "ai-workflow-audit",
     title: "AI Workflow Audit",
     qualifier: "Step 1: Find out where repetitive work is costing your business time and money",
     description: "Half-day workflow review, repetitive tasks mapped, estimated monthly RM saved and fixed quote for implementation. Full RM500 credited toward your build if you proceed.",
@@ -409,6 +456,7 @@ const developmentServices: Service[] = [
   },
   {
     id: "02",
+    anchor: "ai-agent-build",
     title: "AI Agent Build & Managed Operations",
     qualifier: "Step 2: WhatsApp bookings, reminders and follow-ups built and maintained for you",
     description: "Official WhatsApp Business API setup, booking and no-show workflows, calendar/system integration and hard-coded human escalation, plus Managed AI Operations from RM400/mo.",
@@ -433,6 +481,7 @@ const developmentServices: Service[] = [
   },
   {
     id: "04",
+    anchor: "mobile-app",
     title: "Mobile App Development",
     description: "Native and cross-platform apps (Flutter, Kotlin, Java) from idea to App Store and Google Play launch.",
     price: "Starting from RM3,000",
@@ -491,40 +540,126 @@ const serviceSections: ServiceSection[] = [
 
 export default function ServicesWidget() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [highlightedAnchor, setHighlightedAnchor] = useState<string | null>(null);
+  const [copiedState, setCopiedState] = useState<{ anchor: string; mode: "link" | "message" } | null>(null);
+  const [openShareAnchor, setOpenShareAnchor] = useState<string | null>(null);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const copyTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (openShareAnchor === null) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenShareAnchor(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [openShareAnchor]);
 
   useEffect(() => {
     let focusTimer: number | undefined;
+    let rafId: number | undefined;
 
     const openServiceFromHash = () => {
-      const anchor = decodeURIComponent(window.location.hash.slice(1));
+      const rawHash = window.location.hash.slice(1);
+      let anchor = "";
+      if (rawHash) {
+        try {
+          anchor = decodeURIComponent(rawHash);
+        } catch {
+          anchor = rawHash;
+        }
+      } else {
+        anchor = new URLSearchParams(window.location.search).get("service") ?? "";
+      }
+
       const match = serviceSections
         .flatMap((section) =>
           section.services.map((service) => ({ sectionId: section.id, service })),
         )
-        .find(({ service }) => service.anchor === anchor && service.details);
+        .find(({ service }) => service.anchor === anchor);
 
-      if (!match || !match.service.anchor) return;
+      if (!match) {
+        setHighlightedAnchor(null);
+        return;
+      }
 
-      setExpandedId(`${match.sectionId}-${match.service.id}`);
+      setHighlightedAnchor(match.service.anchor);
+      if (match.service.details) {
+        setExpandedId(`${match.sectionId}-${match.service.id}`);
+      }
+
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (rafId !== undefined) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        document.getElementById(match.service.anchor)?.scrollIntoView({
+          behavior: prefersReduced ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+
       window.clearTimeout(focusTimer);
       focusTimer = window.setTimeout(() => {
-        const target = document.getElementById(match.service.anchor!);
+        const target = document.getElementById(match.service.anchor);
         target?.scrollIntoView({ behavior: "auto", block: "start" });
         target?.focus({ preventScroll: true });
-      }, 360);
+      }, match.service.details ? 360 : 220);
     };
 
     openServiceFromHash();
     window.addEventListener("hashchange", openServiceFromHash);
 
     return () => {
+      if (rafId !== undefined) window.cancelAnimationFrame(rafId);
       window.clearTimeout(focusTimer);
       window.removeEventListener("hashchange", openServiceFromHash);
     };
   }, []);
 
+  const copyWithFeedback = async (service: Service, mode: "link" | "message") => {
+    const url = getServiceUrl(service.anchor);
+    const text = mode === "link" ? url : getShareText(service, url);
+    const copied = await copyToClipboard(text);
+    if (!copied) return;
+    window.clearTimeout(copyTimerRef.current);
+    setCopiedState({ anchor: service.anchor, mode });
+    setLiveAnnouncement(
+      mode === "link"
+        ? `Link copied for ${service.title}`
+        : `Share message copied for ${service.title}`,
+    );
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedState(null);
+    }, 2000);
+  };
+
+  const handleShare = async (service: Service) => {
+    const url = getServiceUrl(service.anchor);
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: `${service.title} | Yusuf Suhair`,
+          text: `${service.title} (${service.price})`,
+          url,
+        });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    setOpenShareAnchor((prev) => (prev === service.anchor ? null : service.anchor));
+  };
+
   return (
     <section className="relative bg-transparent text-zinc-900">
+      <span className="sr-only" role="status" aria-live="polite">
+        {liveAnnouncement}
+      </span>
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
 
         {/* Profile */}
@@ -621,16 +756,28 @@ export default function ServicesWidget() {
                 {section.services.map((service, index) => {
                   const key = `${section.id}-${service.id}`;
                   const isExpanded = expandedId === key;
+                  const isHighlighted = highlightedAnchor === service.anchor;
+                  const isLinkCopied =
+                    copiedState?.anchor === service.anchor && copiedState.mode === "link";
+                  const isMessageCopied =
+                    copiedState?.anchor === service.anchor && copiedState.mode === "message";
+                  const isShareOpen = openShareAnchor === service.anchor;
                   const panelId = `pricing-${section.id}-${service.id}`;
                   return (
                     <motion.div
                       key={key}
                       id={service.anchor}
-                      tabIndex={service.anchor ? -1 : undefined}
-                      initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
+                      tabIndex={-1}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={isHighlighted ? { opacity: 1, y: 0 } : undefined}
+                      whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: "-60px" }}
                       transition={{ duration: 0.35, ease: "easeOut", delay: index * 0.05 }}
-                      className="scroll-mt-24 py-7 border-b border-zinc-200 outline-none transition-colors target:bg-blue-50 target:ring-1 target:ring-inset target:ring-blue-200"
+                      className={`scroll-mt-28 py-7 border-b border-zinc-200 outline-none transition-colors target:rounded-xl target:bg-blue-50/70 target:ring-1 target:ring-inset target:ring-blue-200 target:-mx-3 target:px-3 sm:target:-mx-4 sm:target:px-4 ${
+                        isHighlighted
+                          ? "rounded-xl bg-blue-50/70 ring-1 ring-inset ring-blue-200 -mx-3 px-3 sm:-mx-4 sm:px-4"
+                          : ""
+                      }`}
                     >
                       <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
                         <div className={service.iconContainerClass ?? "flex items-center justify-center w-16 h-16 md:w-20 md:h-20 shrink-0 text-zinc-500"}>
@@ -643,6 +790,67 @@ export default function ServicesWidget() {
                             <p className="text-xs font-medium text-blue-600 mt-1">{service.qualifier}</p>
                           )}
                           <p className="text-sm text-zinc-600 mt-1 leading-relaxed">{service.description}</p>
+                          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <button
+                              type="button"
+                              aria-label={`Copy link to ${service.title}`}
+                              onClick={() => copyWithFeedback(service, "link")}
+                              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer"
+                            >
+                              {isLinkCopied ? (
+                                <>
+                                  <Check size={13} className="text-emerald-600" aria-hidden="true" />
+                                  Link copied
+                                </>
+                              ) : (
+                                <>
+                                  <Link2 size={13} aria-hidden="true" />
+                                  Copy link
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Share ${service.title}`}
+                              aria-expanded={isShareOpen}
+                              onClick={() => handleShare(service)}
+                              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer"
+                            >
+                              <Share2 size={13} aria-hidden="true" />
+                              Share
+                            </button>
+                          </div>
+                          {isShareOpen && (
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                              <a
+                                href={getWhatsAppForwardHref(service, getServiceUrl(service.anchor))}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setOpenShareAnchor(null)}
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors"
+                              >
+                                <Send size={12} aria-hidden="true" />
+                                Forward on WhatsApp
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => copyWithFeedback(service, "message")}
+                                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors cursor-pointer"
+                              >
+                                {isMessageCopied ? (
+                                  <>
+                                    <Check size={12} className="text-emerald-600" aria-hidden="true" />
+                                    Message copied
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy size={12} aria-hidden="true" />
+                                    Copy message
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex flex-col sm:flex-row sm:items-center md:flex-col md:items-end justify-between gap-3 shrink-0 w-full md:w-auto md:text-right">
