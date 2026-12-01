@@ -389,7 +389,7 @@ const coachingServices: Service[] = [
     description: "77 eTRiS-registered AI, automation and software engineering programmes delivered in partnership with AideaBig.",
     price: "100% HRD Corp Claimable",
     renderIcon: () => (
-      <img src="/hrd-corp-logo.png" alt="HRD Corp" loading="lazy" decoding="async" className="w-14 h-14 md:w-16 md:h-16 object-contain" />
+      <img src="/hrd-corp-logo-nobg.png" alt="HRD Corp" loading="lazy" decoding="async" className="w-14 h-14 md:w-16 md:h-16 object-contain" />
     ),
     cta: { label: "Select Programmes", href: `${YS_ACADEMY_URL}/latihan-korporat`, Icon: ExternalLink },
     secondaryCta: { label: "Ask on WhatsApp", href: waLink("Hi Yusuf, [YSA-HRDC] I'm interested in HRD Corp Corporate Training for our team."), Icon: MessageCircle },
