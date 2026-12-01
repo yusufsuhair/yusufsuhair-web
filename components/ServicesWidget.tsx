@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Check,
   ChevronDown,
-  Compass,
   ExternalLink,
   MessageCircle,
   Minus,
@@ -40,7 +39,7 @@ interface ServiceCta {
 
 interface Service {
   id: string;
-  anchor?: "web" | "hermes" | "n8n";
+  anchor?: "web";
   title: string;
   qualifier?: string;
   description: string;
@@ -69,66 +68,6 @@ interface PricingGroup {
   title: string;
   tiers: PricingTier[];
 }
-
-const hermesPricingSheet: PricingGroup[] = [
-  {
-    title: "AI Agent Coaching",
-    tiers: [
-      {
-        name: "AI Agent Coaching",
-        price: "RM500",
-        priceCadence: "/60 min",
-        bestFor: "Developers, business owners, or teams who want to learn how to build and use AI Agents.",
-        items: [
-          "Hermes AI",
-          "Hermes Desktop Setup",
-          "AI Agent Architecture",
-          "Prompt Engineering",
-          "OpenRouter / Ollama",
-          "Browserbase",
-          "Firecrawl",
-          "MCP (Model Context Protocol)",
-          "Telegram Integration",
-          "Cron Jobs & Task Scheduling",
-          "AI Workflow Design",
-          "AI Automation",
-          "Troubleshooting & Q&A",
-        ],
-        note: "You build it yourself, with me guiding each step. Includes 1 month of YS Academy free.",
-        ctaMessage: "Hi Yusuf, [YSA-1TO1] I'm interested in AI Agent Coaching (RM500/60 min). Can you share more details?",
-      },
-    ],
-  },
-];
-
-const n8nPricingSheet: PricingGroup[] = [
-  {
-    title: "n8n Automation Coaching",
-    tiers: [
-      {
-        name: "n8n 1-to-1 Coaching",
-        price: "RM500",
-        priceCadence: "/60 min",
-        bestFor: "Developers, business owners, or teams who want to automate business workflows with n8n.",
-        items: [
-          "Workflow Design & Building",
-          "Self-Hosting (VPS / Docker)",
-          "Webhooks & API Integrations",
-          "Telegram Bot Integration",
-          "AI Nodes & LLM Chains",
-          "Google Sheets & Airtable",
-          "Error Handling & Retries",
-          "Cron & Scheduled Workflows",
-          "Credentials & Auth Setup",
-          "Data Transformation (Code Nodes)",
-          "Troubleshooting & Q&A",
-        ],
-        note: "You build it yourself, with me guiding each step. Includes 1 month of YS Academy free.",
-        ctaMessage: "Hi Yusuf, [YSA-1TO1] I'm interested in n8n 1-to-1 Coaching (RM500/60 min). Can you share more details?",
-      },
-    ],
-  },
-];
 
 const webDevTiers: PricingTier[] = [
   {
@@ -324,78 +263,6 @@ const PricingDetails = ({ groups }: { groups: PricingGroup[] }) => (
   </div>
 );
 
-const coachingServices: Service[] = [
-  {
-    id: "01",
-    title: "YS Academy Weekly Live Cohort & Library",
-    qualifier: "Learn to build apps, AI agents and automations from scratch",
-    description: "Weekly Wednesday live workshops (Bahasa Malaysia), 25+ recorded sessions, templates and private Telegram community.",
-    price: "RM100/mo · RM600/yr",
-    renderIcon: () => (
-      <img src="/ys-academy-crest.png" alt="" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
-    ),
-    cta: { label: "Join at ysacademy.my", href: `${YS_ACADEMY_URL}/#pricing`, Icon: ExternalLink },
-  },
-  {
-    id: "02",
-    title: "1-to-1 AI & Workflow Coaching",
-    qualifier: "You know AI should be in your workflow and want hands-on guidance",
-    description: "Private 60-minute session to map your project, debug code or architecture, and build step by step with me. Includes 1 month of YS Academy free.",
-    price: "RM500/60 min",
-    Icon: Compass,
-    cta: { label: "Book Session", href: waLink("Hi Yusuf, [YSA-1TO1] I'm interested in 1-to-1 AI & Workflow Coaching (RM500/60 min). Can you share more details?"), Icon: MessageCircle },
-    secondaryCta: { label: "Details on ysacademy.my", href: `${YS_ACADEMY_URL}/#bimbingan-1-ke-1`, Icon: ExternalLink },
-  },
-  {
-    id: "03",
-    anchor: "hermes",
-    title: "Hermes 1-to-1 Class",
-    qualifier: "You already run a business and want AI agents working in it",
-    description: "Private, hands-on session on setting up and running Hermes AI agents for your own business.",
-    price: "RM500/60 min",
-    renderIcon: () => (
-      <img src="/hermes-logo.webp" alt="Hermes AI" loading="lazy" decoding="async" className="w-full h-full border-0 bg-transparent object-contain" />
-    ),
-    cta: { label: "Book Class", href: waLink("Hi Yusuf, [YSA-1TO1] I'm interested in the Hermes 1-to-1 Class (RM500/60 min). Can you share more details?"), Icon: MessageCircle },
-    details: <PricingDetails groups={hermesPricingSheet} />,
-  },
-  {
-    id: "04",
-    anchor: "n8n",
-    title: "n8n 1-to-1 Class",
-    qualifier: "You want to learn workflow automation hands-on",
-    description: "Private, hands-on session on building automated workflows with n8n for your business.",
-    price: "RM500/60 min",
-    renderIcon: () => (
-      <img src="/n8n.svg" alt="n8n" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
-    ),
-    cta: { label: "Book Class", href: waLink("Hi Yusuf, [YSA-1TO1] I'm interested in the n8n 1-to-1 Class (RM500/60 min). Can you share more details?"), Icon: MessageCircle },
-    details: <PricingDetails groups={n8nPricingSheet} />,
-  },
-  {
-    id: "05",
-    title: "Monthly AI Mentorship",
-    qualifier: "Ongoing 1-to-1 sessions, code reviews and direct support",
-    description: "Structured monthly mentorship tiers (Lite RM2,000, Mentorship RM3,500, Intensive RM5,500) with YS Academy included while active.",
-    price: "From RM2,000/mo",
-    Icon: Users,
-    cta: { label: "Chat on WhatsApp", href: waLink("Hi Yusuf, [YSA-MENTOR] I'm interested in Monthly AI Mentorship (from RM2,000/mo). Can you share more details?"), Icon: MessageCircle },
-    secondaryCta: { label: "Compare plans on ysacademy.my", href: `${YS_ACADEMY_URL}/#bimbingan-bulanan`, Icon: ExternalLink },
-  },
-  {
-    id: "06",
-    title: "HRD Corp Corporate Training",
-    qualifier: "Upskill your company's team with 100% HRD Corp claimable programmes",
-    description: "77 eTRiS-registered AI, automation and software engineering programmes delivered in partnership with AideaBig.",
-    price: "100% HRD Corp Claimable",
-    renderIcon: () => (
-      <img src="/hrd-corp-logo-nobg.png" alt="HRD Corp" loading="lazy" decoding="async" className="w-14 h-14 md:w-16 md:h-16 object-contain" />
-    ),
-    cta: { label: "Select Programmes", href: `${YS_ACADEMY_URL}/latihan-korporat`, Icon: ExternalLink },
-    secondaryCta: { label: "Ask on WhatsApp", href: waLink("Hi Yusuf, [YSA-HRDC] I'm interested in HRD Corp Corporate Training for our team."), Icon: MessageCircle },
-  },
-];
-
 type AgentBadgeId = "hermes" | "chatgpt" | "gemini" | "claude" | "n8n" | "whatsapp";
 
 type AgentBadge =
@@ -479,6 +346,53 @@ function AiAgentIconStack({ variant }: { variant: "audit" | "build" }) {
     </div>
   );
 }
+
+const coachingServices: Service[] = [
+  {
+    id: "01",
+    title: "YS Academy Weekly Live Cohort & Library",
+    qualifier: "Learn to build apps, AI agents and automations from scratch",
+    description: "Weekly Wednesday live workshops (Bahasa Malaysia), 25+ recorded sessions, templates and private Telegram community.",
+    price: "RM100/mo · RM600/yr",
+    renderIcon: () => (
+      <img src="/ys-academy-crest.png" alt="" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+    ),
+    cta: { label: "Join at ysacademy.my", href: `${YS_ACADEMY_URL}/#pricing`, Icon: ExternalLink },
+  },
+  {
+    id: "02",
+    title: "1-to-1 AI & Workflow Coaching",
+    qualifier: "You know AI should be in your workflow and want hands-on guidance",
+    description: "Private 60-minute session to map your project, debug code or architecture, and build step by step with me. Includes 1 month of YS Academy free.",
+    price: "RM500/60 min",
+    iconContainerClass: "flex items-center justify-start md:justify-center h-[68px] md:w-20 md:h-20 shrink-0",
+    renderIcon: () => <AiAgentIconStack variant="build" />,
+    cta: { label: "Book Session", href: waLink("Hi Yusuf, [YSA-1TO1] I'm interested in 1-to-1 AI & Workflow Coaching (RM500/60 min). Can you share more details?"), Icon: MessageCircle },
+    secondaryCta: { label: "Details on ysacademy.my", href: `${YS_ACADEMY_URL}/#bimbingan-1-ke-1`, Icon: ExternalLink },
+  },
+  {
+    id: "03",
+    title: "Monthly AI Mentorship",
+    qualifier: "Ongoing 1-to-1 sessions, code reviews and direct support",
+    description: "Structured monthly mentorship tiers (Lite RM2,000, Mentorship RM3,500, Intensive RM5,500) with YS Academy included while active.",
+    price: "From RM2,000/mo",
+    Icon: Users,
+    cta: { label: "Chat on WhatsApp", href: waLink("Hi Yusuf, [YSA-MENTOR] I'm interested in Monthly AI Mentorship (from RM2,000/mo). Can you share more details?"), Icon: MessageCircle },
+    secondaryCta: { label: "Compare plans on ysacademy.my", href: `${YS_ACADEMY_URL}/#bimbingan-bulanan`, Icon: ExternalLink },
+  },
+  {
+    id: "04",
+    title: "HRD Corp Corporate Training",
+    qualifier: "Upskill your company's team with 100% HRD Corp claimable programmes",
+    description: "77 eTRiS-registered AI, automation and software engineering programmes delivered in partnership with AideaBig.",
+    price: "100% HRD Corp Claimable",
+    renderIcon: () => (
+      <img src="/hrd-corp-logo-nobg.png" alt="HRD Corp" loading="lazy" decoding="async" className="w-14 h-14 md:w-16 md:h-16 object-contain" />
+    ),
+    cta: { label: "Select Programmes", href: `${YS_ACADEMY_URL}/latihan-korporat`, Icon: ExternalLink },
+    secondaryCta: { label: "Ask on WhatsApp", href: waLink("Hi Yusuf, [YSA-HRDC] I'm interested in HRD Corp Corporate Training for our team."), Icon: MessageCircle },
+  },
+];
 
 const developmentServices: Service[] = [
   {
