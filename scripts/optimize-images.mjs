@@ -19,7 +19,7 @@ const projects = [
   { slug: "trustvest", source: "https://trustvest-yusuf.pages.dev/images/trustvest-og-v1.jpg" },
   { slug: "coastal-tent-rental", source: "https://coastal-tent-rental.pages.dev/og/coastal-hero-v1.jpg" },
   { slug: "healthsync", source: "https://healthsync-ai-clinic.broadcast-studio.workers.dev/assets/healthsync-og-v1.jpg" },
-  { slug: "mudahai", source: "https://mudahai.com/opengraph-image?b83510d8ccd8f3df" },
+  { slug: "mudahai-v2", source: "public/projects/01-mudahai.webp" },
   { slug: "lepakmamak", source: "https://lepakmamak.my/og.png" },
   { slug: "slipstream", source: "public/screenshot-slipstream-f1.png" },
   { slug: "ys-academy-og-v2", source: "https://www.ysacademy.my/og-image.png" },

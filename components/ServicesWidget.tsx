@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Check,
   ChevronDown,
-  ClipboardCheck,
   Compass,
   ExternalLink,
   MessageCircle,
@@ -396,7 +395,9 @@ const developmentServices: Service[] = [
     qualifier: "Step 1: Find out where repetitive work is costing your business time and money",
     description: "Half-day workflow review, repetitive tasks mapped, estimated monthly RM saved and fixed quote for implementation. Full RM500 credited toward your build if you proceed.",
     price: "RM500 one-time",
-    Icon: ClipboardCheck,
+    renderIcon: () => (
+      <img src="/mudahai-logo-black-nobg.png" alt="MudahAI" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+    ),
     cta: { label: "Book Audit", href: waLink("Hi Yusuf, [MDAI-AUDIT] I'd like to book a MudahAI AI Workflow Audit (RM500). Can you share the next steps?"), Icon: MessageCircle },
     secondaryCta: { label: "Details on mudahai.com", href: `${MUDAHAI_URL}/#pricing`, Icon: ExternalLink },
   },
@@ -407,7 +408,7 @@ const developmentServices: Service[] = [
     description: "Official WhatsApp Business API setup, booking and no-show workflows, calendar/system integration and hard-coded human escalation, plus Managed AI Operations from RM400/mo.",
     price: "RM3,000 to RM8,000",
     renderIcon: () => (
-      <img src="/mudahai-logo.png" alt="" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+      <img src="/mudahai-logo-black-nobg.png" alt="MudahAI" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
     ),
     cta: { label: "Get Quote", href: waLink("Hi Yusuf, [MDAI-BUILD] I'm interested in a MudahAI AI Agent Build (RM3,000 to RM8,000). Can you share the next steps?"), Icon: MessageCircle },
     secondaryCta: { label: "Details on mudahai.com", href: `${MUDAHAI_URL}/#pricing`, Icon: ExternalLink },
@@ -475,7 +476,7 @@ const serviceSections: ServiceSection[] = [
     brand: {
       kicker: "Done-For-You Systems",
       tagline: "Workflow audits, WhatsApp AI agents, custom web platforms and mobile apps built for you.",
-      logo: "/mudahai-logo.png",
+      logo: "/mudahai-logo-black-nobg.png",
       linkLabel: "Visit mudahai.com",
       href: MUDAHAI_URL,
     },

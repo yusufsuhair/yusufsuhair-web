@@ -113,7 +113,7 @@ const projectsData: Project[] = [
       "A done-for-you AI operations system that handles WhatsApp enquiries, bookings, reminders, rescheduling and follow-ups, with human escalation built into the workflow.",
     tech: ["AI Agents", "n8n", "WhatsApp Cloud API", "OpenAI", "Supabase", "DevOps"],
     category: "web",
-    image: "mudahai",
+    image: "mudahai-v2",
   },
   {
     name: "LepakMamak",
