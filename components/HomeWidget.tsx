@@ -183,9 +183,27 @@ export default function HomeWidget() {
               <BioOpening linkClassName={evidenceLink} />
             </p>
             <p>
-              Through YS Academy, I teach people to build with AI. Through MudahAI, I design, deploy
-              and maintain AI agents for businesses. I also create content on YouTube and Instagram,
-              breaking down AI, automation and what it takes to ship real products.
+              Through{" "}
+              <a
+                href="https://www.ysacademy.my"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={evidenceLink}
+              >
+                YS Academy
+              </a>
+              , I teach people to build with AI. Through{" "}
+              <a
+                href="https://mudahai.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={evidenceLink}
+              >
+                MudahAI
+              </a>
+              , I design, deploy and maintain AI agents, automations and custom software for
+              businesses. I also create content on YouTube and Instagram, breaking down AI,
+              automation and what it takes to ship real products.
             </p>
           </div>
         </div>

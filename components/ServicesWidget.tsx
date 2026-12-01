@@ -3,17 +3,35 @@
 import type { ComponentType, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link2, MessageCircle, ChevronDown, Check, Minus, ClipboardCheck } from "lucide-react";
+import {
+  Building2,
+  Check,
+  ChevronDown,
+  ClipboardCheck,
+  Compass,
+  ExternalLink,
+  MessageCircle,
+  Minus,
+  Users,
+} from "lucide-react";
 import BioOpening from "@/components/BioOpening";
 
 const mono = { fontFamily: "var(--font-jetbrains-mono), monospace" };
 
 const WHATSAPP_NUMBER = "601123709141";
-const YS_ACADEMY_URL = "https://ysacademy.my";
+const YS_ACADEMY_URL = "https://www.ysacademy.my";
 const MUDAHAI_URL = "https://mudahai.com";
 const waLink = (message: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+const externalProps = (href: string) =>
+  href.startsWith("http") ? { target: "_blank" as const, rel: "noopener noreferrer" } : {};
 
 type Icon = ComponentType<{ size?: number; className?: string }>;
+
+interface ServiceCta {
+  label: string;
+  href: string;
+  Icon: Icon;
+}
 
 interface Service {
   id: string;
@@ -24,7 +42,8 @@ interface Service {
   price: string;
   Icon?: Icon;
   renderIcon?: () => ReactNode;
-  cta: { label: string; href: string; Icon: Icon };
+  cta: ServiceCta;
+  secondaryCta?: ServiceCta;
   details?: ReactNode;
 }
 
@@ -52,7 +71,7 @@ const hermesPricingSheet: PricingGroup[] = [
       {
         name: "AI Agent Coaching",
         price: "RM500",
-        priceCadence: "/90 min",
+        priceCadence: "/60 min",
         bestFor: "Developers, business owners, or teams who want to learn how to build and use AI Agents.",
         items: [
           "Hermes AI",
@@ -69,8 +88,8 @@ const hermesPricingSheet: PricingGroup[] = [
           "AI Automation",
           "Troubleshooting & Q&A",
         ],
-        note: "You build it yourself, with me guiding each step.",
-        ctaMessage: "Hi Yusuf, I'm interested in AI Agent Coaching (RM500/90 min). Can you share more details?",
+        note: "You build it yourself, with me guiding each step. Includes 1 month of YS Academy free.",
+        ctaMessage: "Hi Yusuf, [YSA-1TO1] I'm interested in AI Agent Coaching (RM500/60 min). Can you share more details?",
       },
     ],
   },
@@ -83,7 +102,7 @@ const n8nPricingSheet: PricingGroup[] = [
       {
         name: "n8n 1-to-1 Coaching",
         price: "RM500",
-        priceCadence: "/90 min",
+        priceCadence: "/60 min",
         bestFor: "Developers, business owners, or teams who want to automate business workflows with n8n.",
         items: [
           "Workflow Design & Building",
@@ -98,8 +117,8 @@ const n8nPricingSheet: PricingGroup[] = [
           "Data Transformation (Code Nodes)",
           "Troubleshooting & Q&A",
         ],
-        note: "You build it yourself, with me guiding each step.",
-        ctaMessage: "Hi Yusuf, I'm interested in n8n 1-to-1 Coaching (RM500/90 min). Can you share more details?",
+        note: "You build it yourself, with me guiding each step. Includes 1 month of YS Academy free.",
+        ctaMessage: "Hi Yusuf, [YSA-1TO1] I'm interested in n8n 1-to-1 Coaching (RM500/60 min). Can you share more details?",
       },
     ],
   },
@@ -118,7 +137,7 @@ const webDevTiers: PricingTier[] = [
       "No SSO / login systems",
       "No backend logic",
     ],
-    ctaMessage: "Hi Yusuf, I'm interested in the Landing Page (RM2,000). Can you share more details?",
+    ctaMessage: "Hi Yusuf, [YS-WEB] I'm interested in the Landing Page (RM2,000). Can you share more details?",
   },
   {
     name: "Custom Web Development",
@@ -133,7 +152,7 @@ const webDevTiers: PricingTier[] = [
       "Ongoing feature development",
     ],
     note: "Final pricing depends on project scope and integrations.",
-    ctaMessage: "Hi Yusuf, I'm interested in Custom Web Development. Can you share more details?",
+    ctaMessage: "Hi Yusuf, [YS-WEB] I'm interested in Custom Web Development. Can you share more details?",
   },
 ];
 
@@ -299,11 +318,116 @@ const PricingDetails = ({ groups }: { groups: PricingGroup[] }) => (
   </div>
 );
 
+const coachingServices: Service[] = [
+  {
+    id: "01",
+    title: "YS Academy Weekly Live Cohort & Library",
+    qualifier: "Learn to build apps, AI agents and automations from scratch",
+    description: "Weekly Wednesday live workshops (Bahasa Malaysia), 25+ recorded sessions, templates and private Telegram community.",
+    price: "RM100/mo · RM600/yr",
+    renderIcon: () => (
+      <img src="/ys-academy-logo.png" alt="" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+    ),
+    cta: { label: "Join at ysacademy.my", href: `${YS_ACADEMY_URL}/#pricing`, Icon: ExternalLink },
+  },
+  {
+    id: "02",
+    title: "1-to-1 AI & Workflow Coaching",
+    qualifier: "You know AI should be in your workflow and want hands-on guidance",
+    description: "Private 60-minute session to map your project, debug code or architecture, and build step by step with me. Includes 1 month of YS Academy free.",
+    price: "RM500/60 min",
+    Icon: Compass,
+    cta: { label: "Book Session", href: waLink("Hi Yusuf, [YSA-1TO1] I'm interested in 1-to-1 AI & Workflow Coaching (RM500/60 min). Can you share more details?"), Icon: MessageCircle },
+    secondaryCta: { label: "Details on ysacademy.my", href: `${YS_ACADEMY_URL}/#bimbingan-1-ke-1`, Icon: ExternalLink },
+  },
+  {
+    id: "03",
+    anchor: "hermes",
+    title: "Hermes 1-to-1 Class",
+    qualifier: "You already run a business and want AI agents working in it",
+    description: "Private, hands-on session on setting up and running Hermes AI agents for your own business.",
+    price: "RM500/60 min",
+    renderIcon: () => (
+      <img src="/hermes-logo.webp" alt="Hermes AI" loading="lazy" decoding="async" className="w-full h-full border-0 bg-transparent object-contain" />
+    ),
+    cta: { label: "Book Class", href: waLink("Hi Yusuf, [YSA-1TO1] I'm interested in the Hermes 1-to-1 Class (RM500/60 min). Can you share more details?"), Icon: MessageCircle },
+    details: <PricingDetails groups={hermesPricingSheet} />,
+  },
+  {
+    id: "04",
+    anchor: "n8n",
+    title: "n8n 1-to-1 Class",
+    qualifier: "You want to learn workflow automation hands-on",
+    description: "Private, hands-on session on building automated workflows with n8n for your business.",
+    price: "RM500/60 min",
+    renderIcon: () => (
+      <img src="/n8n.svg" alt="n8n" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+    ),
+    cta: { label: "Book Class", href: waLink("Hi Yusuf, [YSA-1TO1] I'm interested in the n8n 1-to-1 Class (RM500/60 min). Can you share more details?"), Icon: MessageCircle },
+    details: <PricingDetails groups={n8nPricingSheet} />,
+  },
+  {
+    id: "05",
+    title: "Monthly AI Mentorship",
+    qualifier: "Ongoing 1-to-1 sessions, code reviews and direct support",
+    description: "Structured monthly mentorship tiers (Lite RM2,000, Mentorship RM3,500, Intensive RM5,500) with YS Academy included while active.",
+    price: "From RM2,000/mo",
+    Icon: Users,
+    cta: { label: "Chat on WhatsApp", href: waLink("Hi Yusuf, [YSA-MENTOR] I'm interested in Monthly AI Mentorship (from RM2,000/mo). Can you share more details?"), Icon: MessageCircle },
+    secondaryCta: { label: "Compare plans on ysacademy.my", href: `${YS_ACADEMY_URL}/#bimbingan-bulanan`, Icon: ExternalLink },
+  },
+  {
+    id: "06",
+    title: "HRD Corp Corporate Training",
+    qualifier: "Upskill your company's team with 100% HRD Corp claimable programmes",
+    description: "77 eTRiS-registered AI, automation and software engineering programmes delivered in partnership with AideaBig.",
+    price: "100% HRD Corp Claimable",
+    Icon: Building2,
+    cta: { label: "Select Programmes", href: `${YS_ACADEMY_URL}/latihan-korporat`, Icon: ExternalLink },
+    secondaryCta: { label: "Ask on WhatsApp", href: waLink("Hi Yusuf, [YSA-HRDC] I'm interested in HRD Corp Corporate Training for our team."), Icon: MessageCircle },
+  },
+];
+
 const developmentServices: Service[] = [
   {
     id: "01",
+    title: "AI Workflow Audit",
+    qualifier: "Step 1: Find out where repetitive work is costing your business time and money",
+    description: "Half-day workflow review, repetitive tasks mapped, estimated monthly RM saved and fixed quote for implementation. Full RM500 credited toward your build if you proceed.",
+    price: "RM500 one-time",
+    Icon: ClipboardCheck,
+    cta: { label: "Book Audit", href: waLink("Hi Yusuf, [MDAI-AUDIT] I'd like to book a MudahAI AI Workflow Audit (RM500). Can you share the next steps?"), Icon: MessageCircle },
+    secondaryCta: { label: "Details on mudahai.com", href: `${MUDAHAI_URL}/#pricing`, Icon: ExternalLink },
+  },
+  {
+    id: "02",
+    title: "AI Agent Build & Managed Operations",
+    qualifier: "Step 2: WhatsApp bookings, reminders and follow-ups built and maintained for you",
+    description: "Official WhatsApp Business API setup, booking and no-show workflows, calendar/system integration and hard-coded human escalation, plus Managed AI Operations from RM400/mo.",
+    price: "RM3,000 to RM8,000",
+    renderIcon: () => (
+      <img src="/mudahai-logo.png" alt="" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+    ),
+    cta: { label: "Get Quote", href: waLink("Hi Yusuf, [MDAI-BUILD] I'm interested in a MudahAI AI Agent Build (RM3,000 to RM8,000). Can you share the next steps?"), Icon: MessageCircle },
+    secondaryCta: { label: "Details on mudahai.com", href: `${MUDAHAI_URL}/#pricing`, Icon: ExternalLink },
+  },
+  {
+    id: "03",
+    anchor: "web",
+    title: "Web Development",
+    description: "Landing pages and custom web platforms, including payment gateways, authentication and backend logic.",
+    price: "Starting from RM2,000",
+    renderIcon: () => (
+      <img src="/projects/ys-academy-og-480.webp" alt="" loading="lazy" decoding="async" className="w-16 h-12 md:w-20 md:h-[60px] rounded-md border border-zinc-300 object-cover object-top" />
+    ),
+    cta: { label: "Get Quote", href: waLink("Hi Yusuf, [YS-WEB] I'm interested in Web Development (Starting from RM2,000). Can you share more details?"), Icon: MessageCircle },
+    secondaryCta: { label: "Details on mudahai.com", href: `${MUDAHAI_URL}/#web-development`, Icon: ExternalLink },
+    details: <PricingDetails groups={[{ title: "Web Development Pricing", tiers: webDevTiers }]} />,
+  },
+  {
+    id: "04",
     title: "Mobile App Development",
-    description: "Native and cross-platform apps (Flutter, Kotlin, Java) from idea to Play Store launch.",
+    description: "Native and cross-platform apps (Flutter, Kotlin, Java) from idea to App Store and Google Play launch.",
     price: "Starting from RM3,000",
     renderIcon: () => (
       <div className="flex items-center gap-2.5">
@@ -311,97 +435,51 @@ const developmentServices: Service[] = [
         <img src="/playstore-logo.png" alt="Play Store" loading="lazy" decoding="async" className="w-8 h-8 md:w-9 md:h-9 object-contain" />
       </div>
     ),
-    cta: { label: "Get Quote", href: waLink("Hi Yusuf, I'm interested in Mobile App Development (Starting from RM3,000). Can you share more details?"), Icon: MessageCircle },
-  },
-  {
-    id: "02",
-    anchor: "web",
-    title: "Web Development",
-    description: "Landing pages and custom web platforms, including payment gateways and backend logic.",
-    price: "Starting from RM2,000",
-    renderIcon: () => (
-      <img src="/projects/ys-academy-og-480.webp" alt="" loading="lazy" decoding="async" className="w-16 h-12 md:w-20 md:h-[60px] rounded-md border border-zinc-300 object-cover object-top" />
-    ),
-    cta: { label: "Get Quote", href: waLink("Hi Yusuf, I'm interested in Web Development (Starting from RM2,000). Can you share more details?"), Icon: MessageCircle },
-    details: <PricingDetails groups={[{ title: "Web Development Pricing", tiers: webDevTiers }]} />,
+    cta: { label: "Get Quote", href: waLink("Hi Yusuf, [YS-APP] I'm interested in Mobile App Development (Starting from RM3,000). Can you share more details?"), Icon: MessageCircle },
+    secondaryCta: { label: "Details on mudahai.com", href: `${MUDAHAI_URL}/#web-development`, Icon: ExternalLink },
   },
 ];
 
-const coachingServices: Service[] = [
-  {
-    id: "01",
-    title: "1-to-1 Audit, Coaching & Mentoring",
-    qualifier: "You know AI should be in your business but not where to start",
-    description: "Private session to audit how you work today, find where AI actually pays off, and leave with a build order you can act on. Tool-agnostic.",
-    price: "RM500/90 min",
-    Icon: ClipboardCheck,
-    cta: { label: "Book Session", href: waLink("Hi Yusuf, I'm interested in the 1-to-1 Audit, Coaching & Mentoring session (RM500/90 min). Can you share more details?"), Icon: MessageCircle },
-  },
-  {
-    id: "02",
-    anchor: "hermes",
-    title: "Hermes 1-to-1 Class",
-    qualifier: "You already run a business and want AI agents working in it",
-    description: "Private, hands-on session on setting up and running Hermes AI agents for your own business.",
-    price: "RM500/90 min",
-    renderIcon: () => (
-      <img src="/hermes-logo.webp" alt="Hermes AI" loading="lazy" decoding="async" className="w-full h-full border-0 bg-transparent object-contain" />
-    ),
-    cta: { label: "Book Class", href: waLink("Hi Yusuf, I'm interested in the Hermes 1-to-1 Class (RM500/90 min). Can you share more details?"), Icon: MessageCircle },
-    details: <PricingDetails groups={hermesPricingSheet} />,
-  },
-  {
-    id: "03",
-    anchor: "n8n",
-    title: "n8n 1-to-1 Class",
-    qualifier: "You want to learn workflow automation hands-on",
-    description: "Private, hands-on session on building automated workflows with n8n for your business.",
-    price: "RM500/90 min",
-    renderIcon: () => (
-      <img src="/n8n.svg" alt="n8n" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
-    ),
-    cta: { label: "Book Class", href: waLink("Hi Yusuf, I'm interested in the n8n 1-to-1 Class (RM500/90 min). Can you share more details?"), Icon: MessageCircle },
-    details: <PricingDetails groups={n8nPricingSheet} />,
-  },
-];
-
-interface ProductLink {
-  id: string;
-  name: string;
+interface ServiceBrand {
+  kicker: string;
   tagline: string;
-  description: string;
-  href: string;
   logo: string;
+  linkLabel: string;
+  href: string;
 }
-
-const otherProducts: ProductLink[] = [
-  {
-    id: "academy",
-    name: "YS Academy",
-    tagline: "Learn to build it yourself",
-    description: "Weekly live workshops on AI-assisted development and automation. Low-ticket membership, DIY.",
-    href: YS_ACADEMY_URL,
-    logo: "/ys-academy-logo.png",
-  },
-  {
-    id: "mudahai",
-    name: "MudahAI",
-    tagline: "Get it built for you",
-    description: "Done-for-you AI agents for SMEs: bookings, reminders and follow-ups handled on WhatsApp.",
-    href: MUDAHAI_URL,
-    logo: "/mudahai-logo.png",
-  },
-];
 
 interface ServiceSection {
   id: string;
   title: string;
+  brand: ServiceBrand;
   services: Service[];
 }
 
 const serviceSections: ServiceSection[] = [
-  { id: "coaching", title: "Coaching & Mentoring", services: coachingServices },
-  { id: "development", title: "Development", services: developmentServices },
+  {
+    id: "coaching",
+    title: "Learn & Train Your Team: YS Academy",
+    brand: {
+      kicker: "DIY & Team Training",
+      tagline: "Weekly workshops, 1-to-1 coaching, monthly mentorship and HRD Corp corporate training.",
+      logo: "/ys-academy-logo.png",
+      linkLabel: "Visit ysacademy.my",
+      href: YS_ACADEMY_URL,
+    },
+    services: coachingServices,
+  },
+  {
+    id: "development",
+    title: "Done-For-You Builds: MudahAI",
+    brand: {
+      kicker: "Done-For-You Systems",
+      tagline: "Workflow audits, WhatsApp AI agents, custom web platforms and mobile apps built for you.",
+      logo: "/mudahai-logo.png",
+      linkLabel: "Visit mudahai.com",
+      href: MUDAHAI_URL,
+    },
+    services: developmentServices,
+  },
 ];
 
 export default function ServicesWidget() {
@@ -414,13 +492,13 @@ export default function ServicesWidget() {
       const anchor = decodeURIComponent(window.location.hash.slice(1));
       const match = serviceSections
         .flatMap((section) =>
-          section.services.map((service) => ({ sectionTitle: section.title, service })),
+          section.services.map((service) => ({ sectionId: section.id, service })),
         )
         .find(({ service }) => service.anchor === anchor && service.details);
 
       if (!match || !match.service.anchor) return;
 
-      setExpandedId(match.sectionTitle + "-" + match.service.id);
+      setExpandedId(`${match.sectionId}-${match.service.id}`);
       window.clearTimeout(focusTimer);
       focusTimer = window.setTimeout(() => {
         const target = document.getElementById(match.service.anchor!);
@@ -461,13 +539,13 @@ export default function ServicesWidget() {
               Yusuf Suhair
             </h1>
             <p className="text-[11px] uppercase tracking-[0.12em] text-zinc-500 mt-2.5" style={mono}>
-              Software Engineer · AI Agent Builder · Founder, YS Academy
+              Software Engineer · AI Agent Builder · Founder, YS Academy &amp; MudahAI
             </p>
             <p className="text-zinc-600 text-sm md:text-base mt-5 max-w-[540px] leading-relaxed">
               <BioOpening linkClassName="text-zinc-900 underline decoration-zinc-400 underline-offset-4 hover:decoration-zinc-900" />{" "}
               Through YS Academy, I teach people to build apps with AI,
-              create AI agents and automate workflows. I also help businesses implement these
-              technologies in their operations.
+              create AI agents and automate workflows. Through MudahAI, I build and maintain
+              production AI systems, websites and mobile apps for businesses.
             </p>
           </div>
         </motion.header>
@@ -496,20 +574,45 @@ export default function ServicesWidget() {
           ))}
         </motion.nav>
 
-        {/* Service sections */}
+        {/* Master Rate Card sections */}
         <div className="pb-20 space-y-14">
-          {serviceSections.map((section) => (
-            <div key={section.title} id={section.id} className="scroll-mt-24">
-              <div className="flex items-center gap-4 mb-2">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500" style={mono}>
-                  {section.title}
-                </h2>
-                <div className="h-px flex-1 bg-zinc-200" />
+          {serviceSections.map((section, sectionIndex) => (
+            <div key={section.id} id={section.id} className="scroll-mt-24">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-5 sm:p-6 shadow-sm mb-2">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-lg border border-zinc-200 bg-zinc-50 shrink-0 overflow-hidden">
+                    <img
+                      src={section.brand.logo}
+                      alt=""
+                      className="w-9 h-9 sm:w-10 sm:h-10 object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-600" style={mono}>
+                      0{sectionIndex + 1} · {section.brand.kicker}
+                    </span>
+                    <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-zinc-950 mt-0.5">
+                      {section.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-zinc-600 mt-1">
+                      {section.brand.tagline}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={section.brand.href}
+                  {...externalProps(section.brand.href)}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-xs font-medium text-zinc-700 hover:border-zinc-950 hover:text-zinc-950 transition-colors"
+                  style={mono}
+                >
+                  {section.brand.linkLabel}
+                  <ExternalLink size={13} aria-hidden="true" />
+                </a>
               </div>
 
               <div>
                 {section.services.map((service, index) => {
-                  const key = `${section.title}-${service.id}`;
+                  const key = `${section.id}-${service.id}`;
                   const isExpanded = expandedId === key;
                   const panelId = `pricing-${section.id}-${service.id}`;
                   return (
@@ -535,19 +638,30 @@ export default function ServicesWidget() {
                           <p className="text-sm text-zinc-600 mt-1 leading-relaxed">{service.description}</p>
                         </div>
 
-                        <div className="flex flex-wrap md:flex-col items-center md:items-end justify-between gap-3 shrink-0 w-full md:w-auto md:text-right">
+                        <div className="flex flex-col sm:flex-row sm:items-center md:flex-col md:items-end justify-between gap-3 shrink-0 w-full md:w-auto md:text-right">
                           <span className="text-base md:text-lg font-semibold text-zinc-950" style={mono}>
                             {service.price}
                           </span>
-                          <a
-                            href={service.cta.href}
-                            target={service.cta.href.startsWith("http") ? "_blank" : undefined}
-                            rel={service.cta.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 bg-zinc-950 text-white text-sm font-medium px-4 rounded-full hover:bg-zinc-800 transition-colors"
-                          >
-                            {service.cta.label}
-                            <service.cta.Icon size={14} />
-                          </a>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 md:flex-col md:items-end md:gap-1">
+                            <a
+                              href={service.cta.href}
+                              {...externalProps(service.cta.href)}
+                              className="inline-flex min-h-11 items-center justify-center gap-2 bg-zinc-950 text-white text-sm font-medium px-4 rounded-full hover:bg-zinc-800 transition-colors"
+                            >
+                              {service.cta.label}
+                              <service.cta.Icon size={14} aria-hidden="true" />
+                            </a>
+                            {service.secondaryCta && (
+                              <a
+                                href={service.secondaryCta.href}
+                                {...externalProps(service.secondaryCta.href)}
+                                className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-zinc-600 underline decoration-zinc-400 underline-offset-4 hover:text-zinc-950 hover:decoration-zinc-950 transition-colors"
+                              >
+                                {service.secondaryCta.label}
+                                <service.secondaryCta.Icon size={12} aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
                         </div>
                       </div>
 
@@ -591,45 +705,6 @@ export default function ServicesWidget() {
               </div>
             </div>
           ))}
-
-          {/* Other businesses — brief pointers, no pricing here */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-          >
-            <div className="flex items-center gap-4 mb-5">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500" style={mono}>
-                Also Building
-              </h2>
-              <div className="h-px flex-1 bg-zinc-200" />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {otherProducts.map((product) => (
-                <a
-                  key={product.id}
-                  href={product.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-wrap items-start gap-4 rounded-xl border border-zinc-200 bg-white p-5 hover:border-zinc-400 transition-colors"
-                >
-                  {/* Tile needs a definite size — with an auto-sized box the logo
-                      falls back to its intrinsic dimensions. h-16 ≈ the title+description block. */}
-                  <div className="flex items-center justify-center w-16 h-16 rounded-lg bg-zinc-100 shrink-0 overflow-hidden">
-                    <img src={product.logo} alt="" loading="lazy" decoding="async" className="w-11 h-11 object-contain" />
-                  </div>
-                  <div className="min-w-0 flex-1 basis-32">
-                    <div className="flex flex-wrap items-center gap-x-2">
-                      <h3 className="font-semibold text-sm text-zinc-950">{product.name}</h3>
-                      <span className="text-xs text-zinc-500"><span aria-hidden="true">· </span>{product.tagline}</span>
-                    </div>
-                    <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{product.description}</p>
-                  </div>
-                  <Link2 size={14} className="ml-auto shrink-0 mt-1 text-zinc-400 group-hover:text-zinc-950 transition-colors" />
-                </a>
-              ))}
-            </div>
-          </motion.div>
 
           {/* Closing fallback card */}
           <motion.div

@@ -31,14 +31,14 @@ const experienceData: Job[] = [
     company: "YS Academy & MudahAI",
     period: "January 2026 to present",
     location: "Malaysia · Remote",
-    summary: "Built two complementary AI businesses: YS Academy teaches individuals to build apps, agents and automations, while MudahAI delivers managed AI agents for business operations.",
+    summary: "Built two complementary AI businesses: YS Academy teaches individuals and teams to build apps, agents and automations, while MudahAI delivers managed AI agents and custom web and mobile software for business operations.",
     description: [
       "Run live AI-assisted development and automation programmes through YS Academy, having completed HRD Corp Train-the-Trainer",
-      "Design, deploy and maintain production AI agents through MudahAI",
+      "Design, deploy and maintain production AI agents alongside custom web and mobile software builds through MudahAI",
       "Build WhatsApp booking, reminder, follow-up and business workflow systems",
       "Lead product development, infrastructure, client delivery and technical strategy",
     ],
-    tech: ["AI Agents", "Automation", "n8n", "WhatsApp API", "Education", "SaaS", "DevOps"],
+    tech: ["AI Agents", "Automation", "n8n", "WhatsApp API", "Web & Mobile", "Education", "SaaS", "DevOps"],
   },
   {
     title: "Mobile Developer",
