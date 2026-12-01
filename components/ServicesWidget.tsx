@@ -4,7 +4,6 @@ import type { ComponentType, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Building2,
   Check,
   ChevronDown,
   ClipboardCheck,
@@ -326,7 +325,7 @@ const coachingServices: Service[] = [
     description: "Weekly Wednesday live workshops (Bahasa Malaysia), 25+ recorded sessions, templates and private Telegram community.",
     price: "RM100/mo · RM600/yr",
     renderIcon: () => (
-      <img src="/ys-academy-logo.png" alt="" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+      <img src="/ys-academy-crest.png" alt="" loading="lazy" decoding="async" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
     ),
     cta: { label: "Join at ysacademy.my", href: `${YS_ACADEMY_URL}/#pricing`, Icon: ExternalLink },
   },
@@ -382,7 +381,9 @@ const coachingServices: Service[] = [
     qualifier: "Upskill your company's team with 100% HRD Corp claimable programmes",
     description: "77 eTRiS-registered AI, automation and software engineering programmes delivered in partnership with AideaBig.",
     price: "100% HRD Corp Claimable",
-    Icon: Building2,
+    renderIcon: () => (
+      <img src="/hrd-corp-logo.png" alt="HRD Corp" loading="lazy" decoding="async" className="w-14 h-14 md:w-16 md:h-16 object-contain" />
+    ),
     cta: { label: "Select Programmes", href: `${YS_ACADEMY_URL}/latihan-korporat`, Icon: ExternalLink },
     secondaryCta: { label: "Ask on WhatsApp", href: waLink("Hi Yusuf, [YSA-HRDC] I'm interested in HRD Corp Corporate Training for our team."), Icon: MessageCircle },
   },
@@ -418,7 +419,7 @@ const developmentServices: Service[] = [
     description: "Landing pages and custom web platforms, including payment gateways, authentication and backend logic.",
     price: "Starting from RM2,000",
     renderIcon: () => (
-      <img src="/projects/ys-academy-og-480.webp" alt="" loading="lazy" decoding="async" className="w-16 h-12 md:w-20 md:h-[60px] rounded-md border border-zinc-300 object-cover object-top" />
+      <img src="/projects/ys-academy-og-v2-480.webp" alt="" loading="lazy" decoding="async" className="w-16 h-12 md:w-20 md:h-[60px] rounded-md border border-zinc-300 object-cover object-top" />
     ),
     cta: { label: "Get Quote", href: waLink("Hi Yusuf, [YS-WEB] I'm interested in Web Development (Starting from RM2,000). Can you share more details?"), Icon: MessageCircle },
     secondaryCta: { label: "Details on mudahai.com", href: `${MUDAHAI_URL}/#web-development`, Icon: ExternalLink },
@@ -462,7 +463,7 @@ const serviceSections: ServiceSection[] = [
     brand: {
       kicker: "DIY & Team Training",
       tagline: "Weekly workshops, 1-to-1 coaching, monthly mentorship and HRD Corp corporate training.",
-      logo: "/ys-academy-logo.png",
+      logo: "/ys-academy-crest.png",
       linkLabel: "Visit ysacademy.my",
       href: YS_ACADEMY_URL,
     },
